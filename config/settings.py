@@ -135,3 +135,8 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
+    # Vercel zaten HTTP'yi HTTPS'e yönlendirir; bu ek bir güvence.
+    SECURE_SSL_REDIRECT = True
+    # HSTS: *.vercel.app alan adı tarayıcıların HSTS ön-yükleme listesinde. Yanlış ayarlanan HSTS
+    # geri alınması zor sorunlar çıkarabildiği için özel alan adı eklenene kadar Django'da açmıyoruz.
+    SILENCED_SYSTEM_CHECKS = ["security.W004"]

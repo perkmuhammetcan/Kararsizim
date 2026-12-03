@@ -43,6 +43,67 @@ python manage.py test
 python manage.py check
 ```
 
+## Canlıya alma (Supabase + Vercel)
+
+Canlı ortam: **Supabase** (PostgreSQL, Frankfurt `eu-central-1`) + **Vercel** (Python runtime, `fra1`).
+
+### Mimari notlar
+
+- Django, Supabase'e kendi rolüyle (`django_app`) bağlanır. Tablolar bu rolün sahipliğindedir; Supabase'in Data API rolleri (`anon`, `authenticated`) tablolara erişemez.
+- Tüm `public` tablolarında RLS açıktır (politika yok). Bir event trigger, ileride oluşturulacak tablolarda da RLS'i otomatik açar. Tablo sahibi RLS'ten etkilenmediği için Django normal çalışır.
+- Supabase Auth/Storage/JS istemcisi kullanılmaz; kullanıcı yönetimi tamamen Django'dadır.
+
+### Bağlantı dizeleri: hangisi nerede?
+
+Sırlar repoda değil, yerelde **`.env.production`** dosyasındadır (gitignore'da). İçinde:
+
+| Değişken | Ne için | Supabase modu |
+|---|---|---|
+| `DATABASE_URL` | Uygulama (Vercel) | **Transaction pooler**, port **6543** |
+| `DATABASE_URL_MIGRATE` | Yerelden migration / `createsuperuser` | **Session pooler**, port **5432** |
+| `DJANGO_SECRET_KEY` | Canlı Django anahtarı | – |
+
+Kullanıcı adı formatı `django_app.<proje-ref>`, host `aws-0-eu-central-1.pooler.supabase.com`.
+
+### Migration ve yönetim komutları (canlı veritabanı)
+
+`manage_prod.py`, `.env.production`'ı yükleyip Session pooler ile çalışır. Model değiştiğinde:
+
+```powershell
+python manage.py makemigrations
+python manage_prod.py migrate
+```
+
+Admin kullanıcısı oluşturmak için:
+
+```powershell
+python manage_prod.py createsuperuser
+```
+
+> Migration'lar Vercel build'inde **otomatik çalışmaz**; her model değişikliğinden sonra yukarıdaki komutu yerelden çalıştır.
+
+### Vercel ortam değişkenleri
+
+Vercel → Proje → Settings → Environment Variables (Production):
+
+| Değişken | Değer |
+|---|---|
+| `DJANGO_SECRET_KEY` | `.env.production` içindeki değer |
+| `DJANGO_DEBUG` | `False` |
+| `DJANGO_ALLOWED_HOSTS` | `.vercel.app` (+ varsa özel alan adı) |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://<proje-adı>.vercel.app` (tam adres; joker kullanılmaz) |
+| `DATABASE_URL` | `.env.production` içindeki **Transaction pooler** (6543) değeri |
+
+Ortam değişkeni değiştirdikten sonra yeniden deploy etmek gerekir. `main` dalına her push otomatik deploy tetikler.
+
+### Statik dosyalar
+
+`STATIC_ROOT` tanımlı olduğu için Vercel build sırasında `collectstatic`'i kendisi çalıştırır ve dosyaları CDN'den sunar. Yerelde denemek için:
+
+```powershell
+python manage_prod.py collectstatic --noinput   # çıktı: staticfiles/ (gitignore'da)
+```
+
 ## Klasör yapısı
 
 ```

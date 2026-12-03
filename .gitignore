@@ -11,3 +11,7 @@ db.sqlite3
 
 # collectstatic çıktısı
 staticfiles/
+
+# Canlı ortam sırları (.env.production vb.)
+.env.*
+!.env.example
