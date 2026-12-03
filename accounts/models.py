@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator, RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
+from django.urls import reverse
 
 RESERVED_USERNAMES = frozenset(
     {"admin", "kararsizim", "anket", "giris", "kayit", "cikis", "u", "static", "api", "root", "destek"}
@@ -62,6 +63,9 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return f"@{self.username}"
+
+    def get_absolute_url(self) -> str:
+        return reverse("accounts:profile", kwargs={"username": self.username})
 
 
 class AuthAttempt(models.Model):

@@ -360,3 +360,57 @@ class DetailTests(BaseTestCase):
 
     def test_missing_poll_404(self):
         self.assertEqual(self.client.get(reverse("polls:detail", args=[999999])).status_code, 404)
+
+
+# --- Faz 4: silme ------------------------------------------------------------
+
+
+class DeleteTests(BaseTestCase):
+    def url(self, poll=None):
+        return reverse("polls:delete", args=[(poll or self.poll).pk])
+
+    def test_owner_can_delete_and_is_redirected_to_profile(self):
+        self.vote(self.opt_a)
+        self.client.force_login(self.author)
+        response = self.client.post(self.url(), follow=True)
+        self.assertRedirects(response, reverse("accounts:profile", args=["deniz"]))
+        self.assertContains(response, "Anketin silindi.")
+        self.assertFalse(Poll.objects.filter(pk=self.poll.pk).exists())
+        self.assertFalse(Option.objects.filter(poll_id=self.poll.pk).exists())
+        self.assertFalse(Vote.objects.filter(poll_id=self.poll.pk).exists())
+
+    def test_other_user_gets_404(self):
+        self.client.force_login(self.other)
+        response = self.client.post(self.url())
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Poll.objects.filter(pk=self.poll.pk).exists())
+
+    def test_anonymous_is_sent_to_login(self):
+        response = self.client.post(self.url())
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].startswith(reverse("accounts:login")))
+        self.assertTrue(Poll.objects.filter(pk=self.poll.pk).exists())
+
+    def test_get_not_allowed(self):
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(self.url()).status_code, 405)
+        self.assertTrue(Poll.objects.filter(pk=self.poll.pk).exists())
+
+    def test_missing_poll_404(self):
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.post(reverse("polls:delete", args=[99999])).status_code, 404)
+
+    def test_delete_button_only_for_owner(self):
+        delete_url = self.url()
+        self.assertNotContains(self.client.get(reverse("polls:list")), delete_url)
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(reverse("polls:list")), delete_url)
+        self.client.force_login(self.author)
+        response = self.client.get(reverse("polls:list"))
+        self.assertContains(response, delete_url)
+        self.assertContains(response, "data-confirm=")
+
+    def test_delete_button_survives_fetch_vote(self):
+        self.client.force_login(self.author)
+        response = self.vote(self.opt_a)
+        self.assertIn(self.url(), response.json()["html"])

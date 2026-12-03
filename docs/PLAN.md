@@ -161,7 +161,7 @@ URL'ler Türkçe, kod (model, değişken, fonksiyon adları) İngilizce olacak.
 | `/kayit/` | `signup` | ziyaretçi | Kayıt formu |
 | `/giris/` | `login` | ziyaretçi | Giriş formu (`next` parametresi desteklenir) |
 | `/cikis/` | `logout` | üye, **POST** | Çıkış |
-| `/admin/` | Django admin | superuser | |
+| `/admin/` | Django admin | superuser | Canlıda yol `DJANGO_ADMIN_URL` ile gizlenir (bkz. §11.3) |
 
 - `LOGIN_URL = "accounts:login"`, `LOGIN_REDIRECT_URL = "polls:list"`
 - Üye olmayan biri "Anket oluştur"a tıklarsa: `/giris/?next=/anket/yeni/` sayfasına yönlendirilir ve üstte *"Anket oluşturmak için giriş yapmalısın. Hesabın yok mu? Kayıt ol"* mesajı görünür.
@@ -415,6 +415,7 @@ X_FRAME_OPTIONS = "DENY"
 | `DJANGO_ALLOWED_HOSTS` | `.vercel.app` (+ varsa özel alan adı) |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://<proje-adı>.vercel.app` (tam adres; joker `*.vercel.app` kullanılmaz) |
 | `DATABASE_URL` | Supabase **Transaction pooler** bağlantı dizesi (port **6543**) |
+| `DJANGO_ADMIN_URL` | Tahmin edilmesi zor admin yolu, ör. `yonetim-<rastgele>/` (boşsa `admin/`) |
 
 ### 11.4 Supabase notları
 - Supabase'in sadece **Postgres veritabanı** kullanılır; Supabase Auth, Storage ve JS istemcisi kullanılmaz. Kullanıcı yönetimi tamamen Django'dadır.

@@ -7,8 +7,7 @@
 
     <nav class="site-nav" aria-label="Hesap">
       {% if user.is_authenticated %}
-        {# Faz 4'te profil sayfasına (/u/<kullanici_adi>/) link olacak. #}
-        <span class="nav-user">@{{ user.username }}</span>
+        <a class="nav-user" href="{{ user.get_absolute_url }}"{% if request.path == user.get_absolute_url %} aria-current="page"{% endif %} title="Profilin">@{{ user.username }}</a>
         <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
           {% csrf_token %}
           <button type="submit" class="link-button">Çıkış</button>

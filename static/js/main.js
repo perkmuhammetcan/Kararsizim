@@ -89,13 +89,14 @@
     if (btn) lastOptionButton = btn;
   });
 
-  function replaceCard(oldCard, html) {
+  function replaceCard(oldCard, html, celebrate) {
     var tpl = document.createElement("template");
     tpl.innerHTML = html.trim();
     var card = tpl.content.querySelector("[data-poll-card]");
     if (!card || !oldCard) return;
     var animate = !prefersReducedMotion();
     if (animate) card.classList.add("is-filling");
+    if (animate && celebrate) card.classList.add("just-voted");
     oldCard.replaceWith(card);
     if (animate) {
       void card.offsetWidth; // çubukları önce 0 genişlikte çiz
@@ -138,7 +139,7 @@
       })
       .then(function (result) {
         var json = result.json || {};
-        if (json.html) replaceCard(form.closest("[data-poll-card]"), json.html);
+        if (json.html) replaceCard(form.closest("[data-poll-card]"), json.html, json.ok);
         if (!json.ok) {
           toast(json.error || GENERIC_ERROR, result.status === 409 ? "info" : "error");
           if (!json.html) {
@@ -152,6 +153,17 @@
         buttons.forEach(function (b) { b.disabled = false; });
         form.removeAttribute("aria-busy");
       });
+  });
+
+  /* ---------------------------------------------------------------------
+     Silme onayı: data-confirm taşıyan formlar gönderilmeden önce sorar.
+     --------------------------------------------------------------------- */
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target.closest("form[data-confirm]");
+    if (form && !window.confirm(form.getAttribute("data-confirm"))) {
+      event.preventDefault();
+    }
   });
 
   /* ---------------------------------------------------------------------

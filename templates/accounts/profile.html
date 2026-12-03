@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load poll_extras %}
+
+{% block title %}@{{ profile_user.username }}{% endblock %}
+{% block meta_description %}@{{ profile_user.username }} Kararsızım'da {{ poll_count }} anket sordu. Sen de oyla!{% endblock %}
+{% block og_title %}@{{ profile_user.username }} · Kararsızım{% endblock %}
+{% block og_description %}@{{ profile_user.username }} Kararsızım'da {{ poll_count }} anket sordu. Sen de oyla!{% endblock %}
+{% block og_type %}profile{% endblock %}
+
+{% block content %}
+<section class="card profile-card" aria-labelledby="profile-name">
+  <span class="avatar avatar-lg c-{{ profile_user.username|avatar_color }}" aria-hidden="true">{{ profile_user.username|initial }}</span>
+  <div class="profile-card__body">
+    <h1 class="profile-card__name" id="profile-name">@{{ profile_user.username }}</h1>
+    <p class="profile-card__joined">{{ profile_user.date_joined|date:"F Y" }} tarihinden beri burada</p>
+    <dl class="profile-stats">
+      <div class="profile-stat">
+        <dt>Anket</dt>
+        <dd>{{ poll_count }}</dd>
+      </div>
+      <div class="profile-stat">
+        <dt>Aldığı oy</dt>
+        <dd>{{ vote_count }}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<h2 class="section-title">{% if is_own_profile %}Anketlerin{% else %}Anketleri{% endif %}</h2>
+
+{% if polls %}
+  <div class="feed">
+    {% for poll in polls %}
+      {% include "polls/_poll_card.html" with poll=poll detail=False %}
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Sayfalar">
+      {% if page.has_previous %}
+        <a class="btn btn-secondary btn-sm" href="?sayfa={{ page.previous_page_number }}" rel="prev">← Önceki</a>
+      {% endif %}
+      <span>Sayfa {{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a class="btn btn-secondary btn-sm" href="?sayfa={{ page.next_page_number }}" rel="next">Sonraki →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% elif is_own_profile %}
+  {% url 'polls:create' as create_url %}
+  {% include "partials/_empty_state.html" with emoji="🌱" title="Henüz anketin yok." text="Aklını kurcalayan ilk soruyu sor, herkes oylasın." action_url=create_url action_label="Anket oluştur" %}
+{% else %}
+  {% include "partials/_empty_state.html" with emoji="🤫" title="Henüz soru sormamış." text="Belki de hiç kararsız kalmıyordur." %}
+{% endif %}
+{% endblock %}

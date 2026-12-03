@@ -171,6 +171,8 @@ main:focus { outline: none; }
 }
 .nav-link:hover { color: var(--purple); }
 .nav-user { color: var(--purple); }
+.nav-user:hover { color: var(--pink); }
+.nav-user[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .inline-form { display: inline; margin: 0; }
 .link-button {
@@ -425,6 +427,37 @@ button.option:disabled { cursor: progress; opacity: .7; transform: none; }
 /* Oy sonrası çubuklar 0'dan hedef yüzdeye dolar: JS kartı bu sınıfla ekler, bir kare sonra kaldırır. */
 .is-filling .option__bar { width: 0; }
 
+/* Oy sonrası mikro etkileşim: seçilen seçenek "pop" yapar, taç zıplayarak gelir. */
+.just-voted .option--chosen { animation: option-pop .5s var(--ease-out); }
+.just-voted .option__crown { animation: crown-in .6s var(--ease-out) .35s both; }
+@keyframes option-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes crown-in {
+  0%   { transform: translateY(6px) scale(.4) rotate(-20deg); opacity: 0; }
+  60%  { transform: translateY(-3px) scale(1.2) rotate(8deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* --- Profil ------------------------------------------------------------- */
+.profile-card { display: flex; align-items: center; gap: 20px; padding: 24px; margin-bottom: 28px; }
+.profile-card__body { min-width: 0; }
+.profile-card__name { margin: 0 0 2px; overflow-wrap: anywhere; }
+.profile-card__joined { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+.profile-stats { display: flex; gap: 10px; margin: 0; flex-wrap: wrap; }
+.profile-stat {
+  display: flex; flex-direction: column-reverse;
+  padding: 8px 16px;
+  border-radius: var(--radius-field);
+  background: color-mix(in srgb, var(--purple) 7%, white);
+}
+.profile-stat:nth-child(2) { background: color-mix(in srgb, var(--pink) 8%, white); }
+.profile-stat dt { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.profile-stat dd { margin: 0; font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.section-title { font-size: 1.25rem; margin: 0 0 14px; }
+
 .feed { display: grid; gap: 16px; }
 .feed .card + .card { margin-top: 0; }
 .back-link { margin: 0 0 12px; font-weight: 700; }
@@ -656,6 +689,8 @@ fieldset.field legend { padding: 0; margin-bottom: 2px; }
   .create-card { padding: 22px 16px; }
   .poll-card--detail { padding: 18px; }
   .poll-question--lg { font-size: 1.5rem; }
+  .profile-card { flex-direction: column; text-align: center; padding: 22px 16px; }
+  .profile-stats { justify-content: center; }
   .toast-region { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); }
 }
 

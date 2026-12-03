@@ -258,3 +258,98 @@ class SecurityHeaderTests(TestCase):
         self.assertIn("script-src 'self'", csp)
         self.assertIn("frame-ancestors 'none'", csp)
         self.assertIn("camera=()", response.headers["Permissions-Policy"])
+
+
+# --- Faz 4: profil -----------------------------------------------------------
+
+
+class ProfileTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from polls.models import Option, Poll, Vote
+
+        cls.user = User.objects.create_user(username="Deniz_K", email="gizli.adres@example.com", password=PASSWORD)
+        cls.other = User.objects.create_user(username="ali", email="ali@example.com", password=PASSWORD)
+        cls.polls = []
+        for i in range(3):
+            poll = Poll.objects.create(author=cls.user, question=f"Soru {i}?")
+            Option.objects.bulk_create([Option(poll=poll, text="A", order=0), Option(poll=poll, text="B", order=1)])
+            cls.polls.append(poll)
+        other_poll = Poll.objects.create(author=cls.other, question="Başkasının sorusu?")
+        Option.objects.create(poll=other_poll, text="X", order=0)
+        option = cls.polls[0].options.first()
+        Vote.objects.create(poll=cls.polls[0], option=option, voter_token="11111111-1111-1111-1111-111111111111")
+        Vote.objects.create(poll=cls.polls[0], option=option, voter_token="22222222-2222-2222-2222-222222222222")
+
+    def url(self, username="Deniz_K"):
+        return reverse("accounts:profile", args=[username])
+
+    def test_profile_shows_stats_and_only_own_polls(self):
+        response = self.client.get(self.url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "@Deniz_K")
+        self.assertEqual(response.context["poll_count"], 3)
+        self.assertEqual(response.context["vote_count"], 2)
+        self.assertContains(response, "Soru 0?")
+        self.assertNotContains(response, "Başkasının sorusu?")
+        self.assertContains(response, "tarihinden beri burada")
+
+    def test_profile_never_contains_email(self):
+        for viewer in (None, self.user, self.other):
+            if viewer:
+                self.client.force_login(viewer)
+            response = self.client.get(self.url())
+            self.assertNotContains(response, "gizli.adres")
+            self.assertNotContains(response, "@example.com")
+
+    def test_case_insensitive_lookup_redirects_to_canonical(self):
+        response = self.client.get(self.url("deniz_k"))
+        self.assertRedirects(response, self.url(), status_code=301)
+
+    def test_unknown_user_404(self):
+        self.assertEqual(self.client.get(self.url("yok_boyle_biri")).status_code, 404)
+
+    def test_inactive_user_404(self):
+        User.objects.filter(pk=self.other.pk).update(is_active=False)
+        self.assertEqual(self.client.get(self.url("ali")).status_code, 404)
+
+    def test_card_author_links_to_profile(self):
+        response = self.client.get(reverse("polls:list"))
+        self.assertContains(response, f'href="{self.url()}"')
+
+    def test_header_links_to_own_profile(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("polls:list"))
+        self.assertContains(response, f'class="nav-user" href="{self.url()}"')
+
+    def test_empty_states(self):
+        response = self.client.get(self.url("ali"))
+        self.assertContains(response, "Başkasının sorusu?")
+        new = User.objects.create_user(username="yeni", email="yeni@example.com", password=PASSWORD)
+        self.assertContains(self.client.get(self.url("yeni")), "Henüz soru sormamış.")
+        self.client.force_login(new)
+        self.assertContains(self.client.get(self.url("yeni")), "Henüz anketin yok.")
+
+    def test_query_count_is_constant(self):
+        self.client.get(self.url())  # oturum/çerez ısınması
+        with self.assertNumQueries(6):
+            self.client.get(self.url())
+
+
+class PageMetaTests(TestCase):
+    def test_favicon_canonical_and_og_on_pages(self):
+        for name in ("polls:list", "accounts:login", "accounts:signup"):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, 'rel="icon"')
+            self.assertContains(response, 'rel="canonical"')
+            self.assertContains(response, 'property="og:url"')
+            self.assertContains(response, 'property="og:locale" content="tr_TR"')
+
+
+class CreateSuperuserMessageTests(TestCase):
+    def test_duplicate_email_message_is_turkish(self):
+        from accounts.management.commands.createsuperuser import Command
+
+        User.objects.create_user(username="var", email="var@example.com", password=PASSWORD)
+        error = Command()._validate_username("var@example.com", "e-posta", "default")
+        self.assertTrue(error.startswith("Hata: Bu e-posta zaten kayıtlı"))

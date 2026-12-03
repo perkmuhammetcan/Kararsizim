@@ -2,8 +2,7 @@
 <article class="card poll-card{% if detail %} poll-card--detail{% endif %}" id="poll-{{ poll.pk }}" data-poll-card>
   <header class="poll-meta">
     <span class="avatar c-{{ poll.author.username|avatar_color }}" aria-hidden="true">{{ poll.author.username|initial }}</span>
-    {# Faz 4'te profil sayfasına link olacak. #}
-    <span class="poll-author">@{{ poll.author.username }}</span>
+    <a class="poll-author" href="{{ poll.author.get_absolute_url }}">@{{ poll.author.username }}</a>
     <span aria-hidden="true">·</span>
     <time datetime="{{ poll.created_at|date:'c' }}" title="{{ poll.created_at|date:'j F Y H:i' }}">{{ poll.created_at|ago }}</time>
   </header>
@@ -49,5 +48,14 @@
     <a class="poll-action" href="{{ detail_url }}" data-share data-share-title="{{ poll.question }}">
       <span aria-hidden="true">🔗</span> Paylaş
     </a>
+    {% if user.is_authenticated and user.pk == poll.author_id %}
+      <form method="post" action="{% url 'polls:delete' poll.pk %}" class="inline-form"
+            data-confirm="Bu anketi silmek istediğine emin misin? Geri alınamaz.">
+        {% csrf_token %}
+        <button type="submit" class="poll-action poll-action--danger" aria-label="Anketi sil: {{ poll.question }}">
+          <span aria-hidden="true">🗑️</span> Sil
+        </button>
+      </form>
+    {% endif %}
   </footer>
 </article>

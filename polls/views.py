@@ -6,6 +6,7 @@ from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -166,6 +167,17 @@ def poll_vote(request, pk):
     else:
         messages.info(request, "Bu ankete zaten oy vermişsin.")
     return _redirect_back(request, poll)
+
+
+@require_POST
+def poll_delete(request, pk):
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("polls:detail", args=[pk]))
+    # Başkasının anketi de "yok" sayılır (404): anketin sahibini ele vermemek için 403 yerine.
+    poll = get_object_or_404(Poll, pk=pk, author=request.user)
+    poll.delete()
+    messages.success(request, "Anketin silindi. 🗑️")
+    return redirect(request.user)
 
 
 def _redirect_back(request, poll):

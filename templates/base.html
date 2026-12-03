@@ -8,7 +8,12 @@
   <meta property="og:site_name" content="Kararsızım">
   <meta property="og:title" content="{% block og_title %}Kararsızım{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Karar veremedin mi? Sor, herkes oylasın.{% endblock %}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <meta name="theme-color" content="#FFF9F2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,14 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
-from django.shortcuts import redirect, render
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from polls.models import Vote
+from polls.views import POLLS_PER_PAGE, attach_card_state, poll_queryset, voted_options
+
 from . import throttle
 from .forms import LoginForm, SignupForm
+from .models import User
 
 SIGNUP_LIMIT_MESSAGE = "Bu bağlantıdan kısa sürede çok fazla hesap açıldı. Biraz sonra tekrar dener misin?"
 
@@ -66,3 +71,26 @@ class LogoutView(auth_views.LogoutView):
         response = super().post(request, *args, **kwargs)
         messages.success(request, "Çıkış yaptın. Görüşmek üzere! 👋")
         return response
+
+
+def profile(request, username):
+    """Herkese açık profil: kullanıcının anketleri ve kısa istatistikler. E-posta asla gösterilmez."""
+    author = get_object_or_404(User, username__iexact=username, is_active=True)
+    if author.username != username:
+        # /u/DENIZ/ → /u/deniz/ : tek bir kanonik adres olsun.
+        return redirect(author, permanent=True)
+
+    queryset = poll_queryset().filter(author=author).order_by("-created_at")
+    page = Paginator(queryset, POLLS_PER_PAGE).get_page(request.GET.get("sayfa"))
+    polls = list(page.object_list)
+    attach_card_state(polls, voted_options(request, (poll.pk for poll in polls)))
+
+    context = {
+        "profile_user": author,
+        "polls": polls,
+        "page": page,
+        "poll_count": page.paginator.count,
+        "vote_count": Vote.objects.filter(poll__author=author).count(),
+        "is_own_profile": request.user == author,
+    }
+    return render(request, "accounts/profile.html", context)

@@ -4,10 +4,7 @@
 {% block meta_description %}{% if poll.description %}{{ poll.description|truncatechars:160 }}{% else %}Sen olsan hangisini seçerdin? Kararsızım'da oyla.{% endif %}{% endblock %}
 {% block og_title %}{{ poll.question }}{% endblock %}
 {% block og_description %}{% if poll.description %}{{ poll.description|truncatechars:160 }}{% else %}Sen olsan hangisini seçerdin? Kararsızım'da oyla.{% endif %}{% endblock %}
-{% block head %}
-  <meta property="og:url" content="{{ request.build_absolute_uri }}">
-  <link rel="canonical" href="{{ request.build_absolute_uri }}">
-{% endblock %}
+{% block og_type %}article{% endblock %}
 
 {% block content %}
   <p class="back-link"><a href="{% url 'polls:list' %}">← Tüm anketler</a></p>
