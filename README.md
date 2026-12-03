@@ -1,4 +1,4 @@
-# Kararsızım 🤔
+﻿# Kararsızım 🤔
 
 > Karar veremedin mi? Sor, herkes oylasın.
 
@@ -48,7 +48,7 @@ python manage.py check
 ```
 config/      Django proje ayarları ve kök URL'ler
 accounts/    Özel kullanıcı modeli, e-posta/kullanıcı adı ile giriş, kayıt/giriş/çıkış
-polls/       Anketler ve oylama (Faz 2)
+polls/       Anketler, oylama ve ziyaretçi kimliği (VoterIdMiddleware)
 templates/   Django şablonları (base, partials, sayfalar)
 static/      main.css (tasarım sistemi), main.js
 docs/        PLAN.md — proje planı

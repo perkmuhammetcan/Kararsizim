@@ -17,8 +17,7 @@
         <a class="nav-link" href="{% url 'accounts:login' %}">Giriş yap</a>
         <a class="btn btn-secondary btn-sm" href="{% url 'accounts:signup' %}">Kayıt ol</a>
       {% endif %}
-      {# Faz 2'de /anket/yeni/ sayfasına bağlanacak. #}
-      <a class="btn btn-primary btn-sm" href="{% if user.is_authenticated %}{% url 'polls:list' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+      <a class="btn btn-primary btn-sm" href="{% url 'polls:create' %}">
         <span aria-hidden="true">＋</span> <span class="btn-label-long">Anket oluştur</span><span class="btn-label-short">Anket</span>
       </a>
     </nav>

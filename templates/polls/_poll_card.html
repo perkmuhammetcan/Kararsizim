@@ -1,0 +1,53 @@
+{% load poll_extras %}{% url 'polls:detail' poll.pk as detail_url %}
+<article class="card poll-card{% if detail %} poll-card--detail{% endif %}" id="poll-{{ poll.pk }}" data-poll-card>
+  <header class="poll-meta">
+    <span class="avatar c-{{ poll.author.username|avatar_color }}" aria-hidden="true">{{ poll.author.username|initial }}</span>
+    {# Faz 4'te profil sayfasına link olacak. #}
+    <span class="poll-author">@{{ poll.author.username }}</span>
+    <span aria-hidden="true">·</span>
+    <time datetime="{{ poll.created_at|date:'c' }}" title="{{ poll.created_at|date:'j F Y H:i' }}">{{ poll.created_at|ago }}</time>
+  </header>
+
+  {% if detail %}
+    <h1 class="poll-question poll-question--lg">{{ poll.question }}</h1>
+  {% else %}
+    <h2 class="poll-question"><a href="{{ detail_url }}">{{ poll.question }}</a></h2>
+  {% endif %}
+  {% if poll.description %}<p class="poll-description">{{ poll.description }}</p>{% endif %}
+
+  {% if poll.user_choice %}
+    <ul class="options" aria-label="Sonuçlar">
+      {% for option in poll.options.all %}
+        {% percent option.vote_count poll.total_votes as pct %}
+        <li class="option option--result opt-{{ option.order }}{% if option.pk == poll.user_choice %} option--chosen{% endif %}" style="--pct: {{ pct }}%">
+          <span class="option__bar" aria-hidden="true"></span>
+          <span class="option__text">{{ option.text }}</span>
+          {% if option.pk == poll.user_choice %}<span class="badge">✓ Senin seçimin</span>{% endif %}
+          {% if poll.total_votes and option.vote_count == poll.max_votes %}<span class="option__crown" title="Önde" aria-label="Önde">👑</span>{% endif %}
+          <span class="option__pct">%{{ pct }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <form method="post" action="{% url 'polls:vote' poll.pk %}" class="vote-form">
+      {% csrf_token %}
+      {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
+      <div class="options" role="group" aria-label="Seçenekler — oy vermek için birine dokun">
+        {% for option in poll.options.all %}
+          <button type="submit" name="option" value="{{ option.pk }}" class="option opt-{{ option.order }}">
+            <span class="option__dot" aria-hidden="true"></span>
+            <span class="option__text">{{ option.text }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </form>
+  {% endif %}
+
+  <footer class="poll-footer">
+    <span><span aria-hidden="true">🗳️</span> {{ poll.total_votes }} oy</span>
+    <span class="spacer"></span>
+    <a class="poll-action" href="{{ detail_url }}" data-share data-share-title="{{ poll.question }}">
+      <span aria-hidden="true">🔗</span> Paylaş
+    </a>
+  </footer>
+</article>

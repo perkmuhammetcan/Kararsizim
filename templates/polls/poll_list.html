@@ -5,10 +5,31 @@
   <h1 class="hero__title">Karar veremedin mi?<br><span class="text-gradient">Sor, herkes oylasın.</span></h1>
 </section>
 
-{% if user.is_authenticated %}
-  {% include "partials/_empty_state.html" with emoji="🛠️" title="Yakında burada anketler olacak" text="Anket oluşturma çok yakında açılıyor. Sorularını şimdiden düşünmeye başla!" %}
+<nav class="tabs" aria-label="Sıralama">
+  <a class="tab" href="?sirala=yeni"{% if sort == "yeni" %} aria-current="page"{% endif %}>Yeni</a>
+  <a class="tab" href="?sirala=populer"{% if sort == "populer" %} aria-current="page"{% endif %}>Popüler</a>
+</nav>
+
+{% if polls %}
+  <div class="feed">
+    {% for poll in polls %}
+      {% include "polls/_poll_card.html" with poll=poll detail=False %}
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Sayfalar">
+      {% if page.has_previous %}
+        <a class="btn btn-secondary btn-sm" href="?sirala={{ sort }}&amp;sayfa={{ page.previous_page_number }}" rel="prev">← Önceki</a>
+      {% endif %}
+      <span>Sayfa {{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a class="btn btn-secondary btn-sm" href="?sirala={{ sort }}&amp;sayfa={{ page.next_page_number }}" rel="next">Sonraki →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
 {% else %}
-  {% url 'accounts:signup' as signup_url %}
-  {% include "partials/_empty_state.html" with emoji="🛠️" title="Yakında burada anketler olacak" text="Şimdiden hesabını aç, ilk soranlardan ol!" action_url=signup_url action_label="Kayıt ol" %}
+  {% url 'polls:create' as create_url %}
+  {% include "partials/_empty_state.html" with emoji="🦗" title="Burası çok sessiz…" text="İlk soruyu sen sor!" action_url=create_url action_label="Anket oluştur" %}
 {% endif %}
 {% endblock %}

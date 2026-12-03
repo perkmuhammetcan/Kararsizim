@@ -8,6 +8,14 @@
     <h1 class="auth-card__title">Tekrar merhaba 👋</h1>
     <p class="auth-card__lead">E-posta adresin veya kullanıcı adınla giriş yap.</p>
 
+    {% url 'polls:create' as create_url %}
+    {% if next == create_url %}
+      <div class="notice" role="note">
+        Anket oluşturmak için giriş yapmalısın. Hesabın yok mu?
+        <a href="{% url 'accounts:signup' %}?next={{ next|urlencode }}">Kayıt ol</a>
+      </div>
+    {% endif %}
+
     <form method="post" action="{% url 'accounts:login' %}" class="form" novalidate>
       {% csrf_token %}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}

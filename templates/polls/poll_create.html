@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Anket oluştur{% endblock %}
+
+{% block content %}
+<section class="card create-card">
+  <h1 class="create-card__title">Neye karar veremiyorsun? 🤔</h1>
+  <p class="muted">Sorunu yaz, 2–5 seçenek ekle, gerisini topluluğa bırak.</p>
+
+  <form method="post" action="{% url 'polls:create' %}" class="form" id="poll-form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+
+    <div class="field{% if form.question.errors %} field--error{% endif %}">
+      <label class="field__label" for="{{ form.question.id_for_label }}">{{ form.question.label }}</label>
+      {{ form.question }}
+      <div class="field__row">
+        {% if form.question.errors %}
+          <ul class="field__errors" id="{{ form.question.auto_id }}_error">{% for e in form.question.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+        <span class="field__counter" data-counter-for="{{ form.question.auto_id }}" data-max="200" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="field{% if form.description.errors %} field--error{% endif %}">
+      <label class="field__label" for="{{ form.description.id_for_label }}">{{ form.description.label }} <span class="field__optional">(isteğe bağlı)</span></label>
+      {{ form.description }}
+      <div class="field__row">
+        {% if form.description.errors %}
+          <ul class="field__errors" id="{{ form.description.auto_id }}_error">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+        <span class="field__counter" data-counter-for="{{ form.description.auto_id }}" data-max="500" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <fieldset class="field option-fields{% if form.options.errors %} field--error{% endif %}" aria-describedby="options-hint{% if form.options.errors %} options-error{% endif %}">
+      <legend class="field__label">Seçenekler</legend>
+      <p class="field__hint" id="options-hint">En az 2, en fazla 5 seçenek. Her biri en fazla 80 karakter.</p>
+
+      <div class="option-inputs" data-option-list>
+        {# JS yokken de 5 seçeneğe kadar girilebilsin diye her zaman 5 alan çizilir; JS boş fazlalıkları kaldırır. #}
+        {% for value in form.option_rows %}
+          <div class="option-input opt-{{ forloop.counter0 }}" data-option-row>
+            <span class="option__dot" aria-hidden="true"></span>
+            <label class="visually-hidden" for="option-{{ forloop.counter }}" data-option-label>Seçenek {{ forloop.counter }}</label>
+            <input type="text" name="options" id="option-{{ forloop.counter }}" value="{{ value }}" maxlength="80"
+                   placeholder="Seçenek {{ forloop.counter }}{% if forloop.counter > 2 %} (isteğe bağlı){% endif %}" autocomplete="off">
+            <button type="button" class="option-remove" data-option-remove aria-label="Bu seçeneği kaldır" hidden>×</button>
+          </div>
+        {% endfor %}
+      </div>
+
+      <template id="option-row-template">
+        <div class="option-input" data-option-row>
+          <span class="option__dot" aria-hidden="true"></span>
+          <label class="visually-hidden" data-option-label></label>
+          <input type="text" name="options" maxlength="80" autocomplete="off">
+          <button type="button" class="option-remove" data-option-remove>×</button>
+        </div>
+      </template>
+
+      <button type="button" class="btn btn-ghost add-option" data-option-add hidden>＋ Seçenek ekle</button>
+
+      {% if form.options.errors %}
+        <ul class="field__errors" id="options-error">{% for e in form.options.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary btn-block">Anketi yayınla</button>
+  </form>
+</section>
+{% endblock %}

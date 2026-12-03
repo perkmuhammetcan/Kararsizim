@@ -31,7 +31,7 @@ class SignupTests(TestCase):
 
     def test_valid_signup_creates_user_and_logs_in(self):
         response = self.client.post(self.url, signup_data(email="Deniz@Example.COM"))
-        self.assertRedirects(response, reverse("polls:list"))
+        self.assertRedirects(response, reverse("polls:create"))
         user = User.objects.get(username="deniz")
         self.assertEqual(user.email, "deniz@example.com")  # küçük harfe çevrildi
         self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
@@ -42,7 +42,7 @@ class SignupTests(TestCase):
 
     def test_signup_ignores_external_next(self):
         response = self.client.post(self.url, signup_data(next="https://evil.example.com/"))
-        self.assertRedirects(response, reverse("polls:list"))
+        self.assertRedirects(response, reverse("polls:create"))
 
     def test_invalid_usernames_rejected(self):
         for bad in ["ab", "a" * 21, "deniz kaya", "deniz-k", "çiçek", "admin", "Kayit", "U"]:

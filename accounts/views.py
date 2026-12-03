@@ -34,8 +34,7 @@ def signup(request):
             user = form.save()
             login(request, user, backend="accounts.backends.EmailOrUsernameBackend")
             messages.success(request, f"Aramıza hoş geldin, @{user.username}! 🎉")
-            # Faz 2'de varsayılan hedef /anket/yeni/ olacak (henüz yok).
-            return redirect(_safe_next(request) or reverse("polls:list"))
+            return redirect(_safe_next(request) or reverse("polls:create"))
     else:
         form = SignupForm()
 
