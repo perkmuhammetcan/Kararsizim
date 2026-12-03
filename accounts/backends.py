@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 
+from . import throttle
+
 
 class EmailOrUsernameBackend(ModelBackend):
     """Girilen değer '@' içeriyorsa e-posta, içermiyorsa kullanıcı adı (harf duyarsız) olarak arar."""
@@ -12,6 +14,19 @@ class EmailOrUsernameBackend(ModelBackend):
             return None
 
         identifier = identifier.strip()
+        # Kaba kuvvet koruması: kilitliyse parolaya hiç bakma (admin girişi de bu yoldan geçer).
+        if throttle.login_locked(request, identifier):
+            return None
+
+        user = self._authenticate(identifier, password)
+        if user is None:
+            throttle.record_login_failure(request, identifier)
+        else:
+            throttle.clear_login_failures(identifier)
+        return user
+
+    def _authenticate(self, identifier, password):
+        UserModel = get_user_model()
         if "@" in identifier:
             lookup = {"email__iexact": identifier}
         else:

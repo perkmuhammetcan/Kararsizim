@@ -1,0 +1,8 @@
+# Bağımlılıklardaki güvenlik açıkları için haftalık güncelleme önerileri (PR olarak gelir).
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

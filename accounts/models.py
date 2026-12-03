@@ -62,3 +62,25 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return f"@{self.username}"
+
+
+class AuthAttempt(models.Model):
+    """Giriş/kayıt denemelerinin sayacı (kaba kuvvet ve toplu kayıt koruması).
+
+    Anahtar, IP adresi veya giriş tanımlayıcısının SHA-256 özetidir; ham IP/e-posta saklanmaz.
+    """
+
+    class Kind(models.TextChoices):
+        LOGIN_FAIL_ID = "login_id", "Başarısız giriş (tanımlayıcı)"
+        LOGIN_FAIL_IP = "login_ip", "Başarısız giriş (IP)"
+        SIGNUP_IP = "signup_ip", "Kayıt (IP)"
+
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["kind", "key", "created_at"], name="authattempt_lookup")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} @ {self.created_at:%Y-%m-%d %H:%M}"

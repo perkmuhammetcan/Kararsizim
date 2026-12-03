@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, BaseUserCreationForm, UserChangeForm
+from django.core.exceptions import ValidationError
 
+from . import throttle
 from .models import User
 
 USERNAME_TAKEN = "Bu kullanıcı adı alınmış, başka bir tane dener misin?"
@@ -77,7 +79,17 @@ class LoginForm(AuthenticationForm):
     error_messages = {
         "invalid_login": "Bilgiler eşleşmedi, tekrar dener misin?",
         "inactive": "Bu hesap aktif değil.",
+        "throttled": "Çok fazla başarısız deneme oldu. Biraz bekleyip ({minutes} dk) tekrar dener misin?",
     }
+
+    def clean(self):
+        # Kilit varken genel "bilgiler eşleşmedi" yerine net bir mesaj göster.
+        if throttle.login_locked(self.request, self.cleaned_data.get("username", "")):
+            minutes = int(throttle.LOGIN_WINDOW.total_seconds() // 60)
+            raise ValidationError(
+                self.error_messages["throttled"].format(minutes=minutes), code="throttled"
+            )
+        return super().clean()
 
 
 # --- Admin formları ---------------------------------------------------------

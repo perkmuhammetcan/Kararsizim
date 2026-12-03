@@ -7,7 +7,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from . import throttle
 from .forms import LoginForm, SignupForm
+
+SIGNUP_LIMIT_MESSAGE = "Bu bağlantıdan kısa sürede çok fazla hesap açıldı. Biraz sonra tekrar dener misin?"
 
 
 def _safe_next(request) -> str | None:
@@ -31,7 +34,13 @@ def signup(request):
             if form.is_bot:
                 # Honeypot doldu: hesap oluşturmadan sessizce ana sayfaya dön.
                 return redirect("polls:list")
+            if throttle.signup_limited(request):
+                form.add_error(None, SIGNUP_LIMIT_MESSAGE)
+                return render(
+                    request, "accounts/signup.html", {"form": form, "next": _safe_next(request) or ""}, status=429
+                )
             user = form.save()
+            throttle.record_signup(request)
             login(request, user, backend="accounts.backends.EmailOrUsernameBackend")
             messages.success(request, f"Aramıza hoş geldin, @{user.username}! 🎉")
             return redirect(_safe_next(request) or reverse("polls:create"))

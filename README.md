@@ -93,6 +93,7 @@ Vercel → Proje → Settings → Environment Variables (Production):
 | `DJANGO_ALLOWED_HOSTS` | `.vercel.app` (+ varsa özel alan adı) |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://<proje-adı>.vercel.app` (tam adres; joker kullanılmaz) |
 | `DATABASE_URL` | `.env.production` içindeki **Transaction pooler** (6543) değeri |
+| `DJANGO_ADMIN_URL` | `.env.production` içindeki değer (tahmin edilmesi zor admin yolu) |
 
 Ortam değişkeni değiştirdikten sonra yeniden deploy etmek gerekir. `main` dalına her push otomatik deploy tetikler.
 
@@ -103,6 +104,14 @@ Ortam değişkeni değiştirdikten sonra yeniden deploy etmek gerekir. `main` da
 ```powershell
 python manage_prod.py collectstatic --noinput   # çıktı: staticfiles/ (gitignore'da)
 ```
+
+## Güvenlik önlemleri
+
+- **Kaba kuvvet koruması:** Aynı hesaba 15 dakikada 5, aynı IP'den 15 dakikada 20 başarısız girişten sonra giriş (admin dahil) geçici olarak kilitlenir. Aynı IP'den saatte en fazla 5 hesap açılabilir. Sayaçlar veritabanında (`accounts_authattempt`) IP/e-posta yerine özet (hash) olarak tutulur, 1 günden eski kayıtlar silinir.
+- **Güvenlik başlıkları:** Content-Security-Policy (yalnızca kendi betikleri + Google Fonts), Permissions-Policy, `X-Frame-Options: DENY`, nosniff, Referrer-Policy.
+- **Admin adresi:** Canlıda `/admin/` değil, `DJANGO_ADMIN_URL` ile verilen gizli yol kullanılır.
+- **Bağımlılıklar:** `.github/dependabot.yml` haftalık güvenlik güncellemesi önerir.
+- **Sırlar:** Hiçbir sır repoda tutulmaz; yalnızca yerel `.env` / `.env.production` ve Vercel ortam değişkenlerinde bulunur.
 
 ## Klasör yapısı
 
