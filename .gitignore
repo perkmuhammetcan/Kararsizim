@@ -1,0 +1,13 @@
+# Ortam ve sırlar
+.env
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Yerel veritabanı
+db.sqlite3
+
+# collectstatic çıktısı
+staticfiles/

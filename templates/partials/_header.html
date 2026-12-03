@@ -1,0 +1,26 @@
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="logo" href="{% url 'polls:list' %}" aria-label="Kararsızım ana sayfa">
+      <span class="logo__emoji" aria-hidden="true">🤔</span>
+      <span class="logo__word">Karars<span class="logo__i">ı</span>z<span class="logo__i">ı</span>m</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Hesap">
+      {% if user.is_authenticated %}
+        {# Faz 4'te profil sayfasına (/u/<kullanici_adi>/) link olacak. #}
+        <span class="nav-user">@{{ user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="link-button">Çıkış</button>
+        </form>
+      {% else %}
+        <a class="nav-link" href="{% url 'accounts:login' %}">Giriş yap</a>
+        <a class="btn btn-secondary btn-sm" href="{% url 'accounts:signup' %}">Kayıt ol</a>
+      {% endif %}
+      {# Faz 2'de /anket/yeni/ sayfasına bağlanacak. #}
+      <a class="btn btn-primary btn-sm" href="{% if user.is_authenticated %}{% url 'polls:list' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+        <span aria-hidden="true">＋</span> <span class="btn-label-long">Anket oluştur</span><span class="btn-label-short">Anket</span>
+      </a>
+    </nav>
+  </div>
+</header>

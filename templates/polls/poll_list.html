@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="hero__title">Karar veremedin mi?<br><span class="text-gradient">Sor, herkes oylasın.</span></h1>
+</section>
+
+{% if user.is_authenticated %}
+  {% include "partials/_empty_state.html" with emoji="🛠️" title="Yakında burada anketler olacak" text="Anket oluşturma çok yakında açılıyor. Sorularını şimdiden düşünmeye başla!" %}
+{% else %}
+  {% url 'accounts:signup' as signup_url %}
+  {% include "partials/_empty_state.html" with emoji="🛠️" title="Yakında burada anketler olacak" text="Şimdiden hesabını aç, ilk soranlardan ol!" action_url=signup_url action_label="Kayıt ol" %}
+{% endif %}
+{% endblock %}

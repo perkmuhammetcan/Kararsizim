@@ -1,0 +1,8 @@
+<div class="toast-region" id="toast-region" role="status" aria-live="polite">
+  {% for message in messages %}
+    <div class="toast toast-{% if 'error' in message.tags %}error{% elif 'success' in message.tags %}success{% else %}info{% endif %}" data-toast>
+      <span class="toast__text">{{ message }}</span>
+      <button type="button" class="toast__close" aria-label="Kapat" data-toast-close>×</button>
+    </div>
+  {% endfor %}
+</div>

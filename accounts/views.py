@@ -1,0 +1,60 @@
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods
+
+from .forms import LoginForm, SignupForm
+
+
+def _safe_next(request) -> str | None:
+    next_url = request.POST.get("next") or request.GET.get("next")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return None
+
+
+@sensitive_post_parameters("password1", "password2")
+@require_http_methods(["GET", "POST"])
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("polls:list")
+
+    if request.method == "POST":
+        form = SignupForm(request.POST)
+        if form.is_valid():
+            if form.is_bot:
+                # Honeypot doldu: hesap oluşturmadan sessizce ana sayfaya dön.
+                return redirect("polls:list")
+            user = form.save()
+            login(request, user, backend="accounts.backends.EmailOrUsernameBackend")
+            messages.success(request, f"Aramıza hoş geldin, @{user.username}! 🎉")
+            # Faz 2'de varsayılan hedef /anket/yeni/ olacak (henüz yok).
+            return redirect(_safe_next(request) or reverse("polls:list"))
+    else:
+        form = SignupForm()
+
+    return render(request, "accounts/signup.html", {"form": form, "next": _safe_next(request) or ""})
+
+
+class LoginView(auth_views.LoginView):
+    form_class = LoginForm
+    template_name = "accounts/login.html"
+    redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f"Tekrar hoş geldin, @{form.get_user().username}! 👋")
+        return response
+
+
+class LogoutView(auth_views.LogoutView):
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.success(request, "Çıkış yaptın. Görüşmek üzere! 👋")
+        return response

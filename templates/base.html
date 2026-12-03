@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Karar veremedin mi? Sor, herkes oylasın.{% endblock %} · Kararsızım</title>
+  <meta name="description" content="{% block meta_description %}Kararsız kaldığın konuları topluluğa sor, herkes oylasın.{% endblock %}">
+  <meta property="og:site_name" content="Kararsızım">
+  <meta property="og:title" content="{% block og_title %}Kararsızım{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Karar veremedin mi? Sor, herkes oylasın.{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FFF9F2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+
+  <div class="blobs" aria-hidden="true">
+    <span class="blob blob-purple"></span>
+    <span class="blob blob-pink"></span>
+    <span class="blob blob-teal"></span>
+  </div>
+
+  {% include "partials/_header.html" %}
+
+  <main id="main" class="container" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_messages.html" %}
+</body>
+</html>

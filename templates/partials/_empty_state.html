@@ -1,0 +1,10 @@
+{% comment %}
+Kullanım:
+{% include "partials/_empty_state.html" with emoji="🦗" title="Burası çok sessiz…" text="İlk soruyu sen sor!" action_url=... action_label="Anket oluştur" %}
+{% endcomment %}
+<section class="empty-state">
+  <div class="empty-state__emoji" aria-hidden="true">{{ emoji }}</div>
+  <h2 class="empty-state__title">{{ title }}</h2>
+  {% if text %}<p class="empty-state__text">{{ text }}</p>{% endif %}
+  {% if action_url %}<a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</section>

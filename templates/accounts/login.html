@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Giriş yap{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="card auth-card">
+    <h1 class="auth-card__title">Tekrar merhaba 👋</h1>
+    <p class="auth-card__lead">E-posta adresin veya kullanıcı adınla giriş yap.</p>
+
+    <form method="post" action="{% url 'accounts:login' %}" class="form" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+      {% endif %}
+
+      {% include "partials/_field.html" with field=form.username %}
+      {% include "partials/_field.html" with field=form.password %}
+
+      <button type="submit" class="btn btn-primary btn-block">Giriş yap</button>
+    </form>
+
+    <p class="auth-card__switch">Hesabın yok mu?
+      <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Kayıt ol</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

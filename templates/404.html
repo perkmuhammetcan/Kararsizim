@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Sayfa bulunamadı{% endblock %}
+
+{% block content %}
+  {% url 'polls:list' as home_url %}
+  {% include "partials/_empty_state.html" with emoji="🤷" title="Bu sayfayı bulamadık." text="Belki o da kararsızdı." action_url=home_url action_label="Ana sayfaya dön" %}
+{% endblock %}
